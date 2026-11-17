@@ -30,6 +30,12 @@ own directory before PATH, and if `cship` isn't found, the failure path is `catc
 which echoes the entire raw session JSON onto the status line. Keeping the two together is a
 requirement, not a convenience.
 
+Before it starts `cship`, a render puts itself in a job object of its own, which ends everything
+in it when its last handle is closed (`JOB_OBJECT_LIMIT_KILL_ON_JOB_CLOSE`). `cship`, starship and
+whatever they start join the job as they are made, so anything still running when the render ends,
+or when Claude Code ends it, ends with it, a child that was never let run included. Where Windows
+refuses the job, the render goes on without one (`JoinJob` in `src/Program.cs`).
+
 Without starship on PATH the `$starship_prompt` line silently vanishes and cship's own modules still
 render. That degrades gracefully, which is why starship is optional. `cship` does honour a
 pre-existing `STARSHIP_CONFIG` environment variable, though, so someone who has set one globally
@@ -39,7 +45,7 @@ will silently get their own config rather than the shipped one.
 
 | row | produced by |
 |---|---|
-| prompt line | starship, via cship; includes RAM (`memory_usage`) and the GPU (`custom.gpu`, which shells out to `nvidia-smi` on **every render**) |
+| prompt line | starship, via cship; includes RAM (`memory_usage`) and the GPU (`custom.gpu`, which runs `nvidia-smi` on **every render**) |
 | model line | cship (`$cship.model $cship.effort $cship.context_bar`) + our meta segment (⏱ 📝 💸 💰) |
 | two token rows | this repo |
 | 5h / 7d / scoped rows, account line and product breakdown, the meters notice and the on-credit ⚠ row | this repo, from the OAuth usage endpoint (see [limits.md](limits.md)) |

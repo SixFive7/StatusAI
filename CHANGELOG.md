@@ -3,6 +3,33 @@
 What changed, newest first. Releases are headed by their version; what is not in a release yet is
 under *Unreleased*, and the entries before the first release are by date.
 
+## Unreleased
+
+**Nothing a render starts outlives it**
+
+- A render puts itself in a job object of its own before it starts `cship`, and the job ends
+  everything still in it when the render ends, however it ends. Windows does not end a program's
+  children with it, and a child whose parent is ended while starting it stays suspended for good:
+  it never runs, and nothing cleans it up. By 17 November 2026 the machine this was written on had
+  30 such processes, all from the status line. `cship`, starship and whatever they start join the
+  job as they are made, a child that never ran included, so a render that ends, or that Claude Code
+  ends, takes them with it. Only a render does this: `--deck-press` starts Windows Terminal, which
+  has to outlive it, and the Stream Deck plugin stays up for as long as the app does. Where Windows
+  refuses the job, the render goes on as before. See
+  [the render chain](docs/reference/architecture.md#the-render-chain).
+- The GPU segment of `config/starship.toml` has starship start `nvidia-smi` itself, where it started
+  `cmd /C nvidia-smi`. starship ends a command that runs past its 500 ms, and ending cmd while cmd
+  was still starting `nvidia-smi` is what left those 30 processes. A copy installed before this, in
+  `%USERPROFILE%\.config\starship.toml`, needs the same `[custom.gpu]` section.
+- Tried against the previous build with a stand-in for `cship` that starts two children and never
+  lets the second one run. With the previous build both children outlived the render, and when the
+  render was ended a second in, the stand-in did as well and kept the render's stdout open; with
+  this build every one of them was gone at the first look after the render ended, either way. A
+  render took as long as before, 63,7 ms against 64,0 ms at the median of five. The 219 renders are
+  unchanged. On the live status line, two renders watched with this build had statusai, cship,
+  starship and `nvidia-smi` in a job; in two renders watched before it, statusai, cship and starship
+  were in none.
+
 ## 1.1.0 - 2026-10-14
 
 The second release, a zip with `statusai.exe` and the configuration it is used with, as the first

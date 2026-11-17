@@ -324,8 +324,9 @@ style = "fg:crust bg:teal"
 format = '[[ $symbol$ram_pct ](fg:crust bg:teal)]($style)'
 
 [custom.gpu]
-command = "nvidia-smi --query-gpu=utilization.gpu --format=csv,noheader,nounits"
-shell = ["cmd", "/C"]
+shell = ["nvidia-smi", "--query-gpu=utilization.gpu"]
+use_stdin = false
+command = "--format=csv,noheader,nounits"
 when = true
 symbol = "󰾲 "
 style = "fg:crust bg:teal"

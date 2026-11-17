@@ -2,6 +2,7 @@ using System.Diagnostics;
 using System.Globalization;
 using System.Linq;
 using System.Net.Http.Headers;
+using System.Runtime.InteropServices;
 using System.Security.Cryptography;
 using System.Security.Principal;
 using System.Text;
@@ -83,6 +84,8 @@ string stdin;
 using (var s = Console.OpenStandardInput())
 using (var r = new StreamReader(s, Encoding.UTF8)) stdin = r.ReadToEnd();
 
+// from here on, whatever the render starts ends with it (JoinJob)
+JoinJob();
 string cshipOut = RunCship(stdin);
 
 // A missing source and a real zero are the same number, so every value that could render
@@ -405,6 +408,51 @@ static string RunCship(string input) {
         return o;
     } catch { return input; }
 }
+
+// Everything a render starts ends with it. Windows does not end a program's children when the
+// program ends, and a child whose parent is ended while starting it is left for good: CreateProcess
+// makes the child with its first thread suspended, registers it with csrss, and only then lets that
+// thread run, so a parent ended in between leaves a process that never runs and that nothing ever
+// cleans up. By 17 November 2026 the machine this was written on had 30 of them, all from the
+// status line: starship ends `cmd /C nvidia-smi` when its 500 ms run out, and cmd was then still
+// starting nvidia-smi. config/starship.toml now runs nvidia-smi without cmd, which takes that case
+// away; the job ends any other such child, and anything else the render leaves running, once the
+// render ends.
+//
+// Before it starts cship, the render puts itself in a job object of its own, which ends everything
+// in it when its last handle is closed (JOB_OBJECT_LIMIT_KILL_ON_JOB_CLOSE). A process joins its
+// parent's job as it is made, before its first thread runs, so cship, starship and whatever they
+// start are in the job as well, a child that never ran included. The one handle is the render's,
+// and Windows closes it when the render ends, however it ends, ended by Claude Code included; what
+// is still in the job then ends with it. It is the fix Microsoft recommends; Raymond Chen describes
+// it at https://devblogs.microsoft.com/oldnewthing/20230209-00/?p=107812. Only a render does this:
+// --deck-press starts Windows Terminal, which has to outlive it, and the plugin stays up for as
+// long as the app does.
+//
+// The handle is an IntPtr that nothing closes. A SafeHandle's finalizer could close it while the
+// render runs, and that would end the render as well, since the render is in the job too. Nor is it
+// inheritable, as CreateJobObjectW makes it with no attributes: Process.Start hands every
+// inheritable handle down to cship, and a copy there, or in a child left under it, would keep the
+// job open after the render had ended.
+//
+// None of it may fail a render. Where Windows refuses a call, as AssignProcessToJobObject may where
+// the job the render was started in allows no job inside it, the render goes on as it did before
+// there was a job, and so do its children. The calls are declared as Deck.cs declares its own, with
+// DllImport, handles as IntPtr and a structure of fixed layout, so that NativeAOT can compile their
+// marshalling ahead of time, as it has to: it generates no code at run time.
+static void JoinJob() {
+    try {
+        IntPtr job = CreateJobObjectW(IntPtr.Zero, IntPtr.Zero);
+        var limits = new JobLimits { Flags = 0x2000 /* JOB_OBJECT_LIMIT_KILL_ON_JOB_CLOSE */ };
+        if (job != IntPtr.Zero && SetInformationJobObject(job, 9 /* JobObjectExtendedLimitInformation */, ref limits, 144))
+            AssignProcessToJobObject(job, GetCurrentProcess());
+    } catch { }
+}
+
+[DllImport("kernel32.dll", ExactSpelling = true)] static extern IntPtr CreateJobObjectW(IntPtr attributes, IntPtr name);
+[DllImport("kernel32.dll", ExactSpelling = true)] static extern bool SetInformationJobObject(IntPtr job, int what, ref JobLimits limits, int size);
+[DllImport("kernel32.dll", ExactSpelling = true)] static extern bool AssignProcessToJobObject(IntPtr job, IntPtr process);
+[DllImport("kernel32.dll", ExactSpelling = true)] static extern IntPtr GetCurrentProcess();
 
 // Single-flight: the named mutex serializes the whole check-fetch-write section across
 // processes. Losers draw the last cached rows instead of waiting on the network.
@@ -2168,3 +2216,8 @@ sealed record Cached(List<RowIn> Rows, string Bd, string Cr, string Ig) {
 
 // One row's drawing inputs.
 record struct RowIn(string Label, int Pct, double Hrs, bool HasReset, double Rate, bool Gated, string Sev);
+
+// JOBOBJECT_EXTENDED_LIMIT_INFORMATION, for a 64-bit process: 144 bytes, of which JoinJob sets only
+// the limit flags, at 16. Zero everywhere else limits nothing.
+[StructLayout(LayoutKind.Explicit, Size = 144)]
+struct JobLimits { [FieldOffset(16)] public int Flags; }
