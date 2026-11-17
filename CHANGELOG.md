@@ -30,6 +30,23 @@ under *Unreleased*, and the entries before the first release are by date.
   starship and `nvidia-smi` in a job; in two renders watched before it, statusai, cship and starship
   were in none.
 
+**.NET 11**
+
+- `statusai.exe` is built for .NET 11, `net11.0-windows`, where it was built for .NET 10: NativeAOT
+  compiles the .NET runtime 11.0.0 into it, where 1.1.0 had 10.0.13. .NET 11 is supported until 14
+  November 2028, the day support for .NET 10 ends as well. A build from source takes the .NET 11
+  SDK, and its output moves to `src/bin/Release/net11.0-windows/`, where `Deploy.ps1` and the tests
+  now look for it. See [build from source](docs/guide/install.md#build-from-source).
+- [THIRD-PARTY-NOTICES.txt](THIRD-PARTY-NOTICES.txt) names the runtime 11.0.0 and carries the
+  licence and the third-party notices of its runtime pack. The licence is the one 10.0.13 had, word
+  for word. The notices add zstd, ANTLR 4, Project Wycheproof and the Intel Decimal Floating-Point
+  Math Library, drop LinuxTracepoints, and give ASP.NET's licence as MIT where they gave Apache 2.0.
+- Tried against the previous build, which had the runtime 10.0.15. The 219 renders are unchanged,
+  and the plugin's 19 cases pass. With the stand-in for `cship` above, every process a render
+  started was gone at the first look after the render ended, whether it ended by itself or was
+  ended a second in, as with the previous build. The exe is 5.272.064 bytes against 5.219.840,
+  52.224 more. Neither build has a warning.
+
 ## 1.1.0 - 2026-10-14
 
 The second release, a zip with `statusai.exe` and the configuration it is used with, as the first

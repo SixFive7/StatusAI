@@ -89,7 +89,7 @@ settings.json merge, config placement, and its own uninstall sweep.
 This exists to avoid the nastiest landmine below. The merge keeps to the discipline of a config
 editor from an earlier project: parse or refuse, splice the bytes rather than rewrite the file,
 re-parse and cross-check before writing, replace atomically with `File.Replace` and a backup, and do
-nothing when the file is already right. On .NET 10 the parsing can be `System.Text.Json`.
+nothing when the file is already right. On .NET 11 the parsing can be `System.Text.Json`.
 
 ## Claude Code itself
 

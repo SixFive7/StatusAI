@@ -23,13 +23,13 @@ docs/        guide/ for using it, reference/ for how it works, design/ for why, 
 
 ## Build
 
-.NET 10 SDK (developed against 10.0.302; 10.0.401 builds it too), NativeAOT, `net10.0-windows`,
-x64. NativeAOT links with the C++ toolchain, so it also needs Visual Studio 2022 or later with the
-*Desktop development with C++* workload.
+.NET 11 SDK (developed against 11.0.100), NativeAOT, `net11.0-windows`, x64. NativeAOT links with
+the C++ toolchain, so it also needs Visual Studio 2022 or later with the *Desktop development with
+C++* workload.
 
 ```bash
 cd src && dotnet publish -c Release -r win-x64
-# -> src/bin/Release/net10.0-windows/win-x64/publish/statusai.exe   ~4,9 MiB
+# -> src/bin/Release/net11.0-windows/win-x64/publish/statusai.exe   ~5,0 MiB
 ```
 
 ## The render tests

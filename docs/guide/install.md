@@ -140,7 +140,7 @@ Your `cship.toml` is kept.
 
 ### Build
 
-The [.NET 10 SDK](https://dotnet.microsoft.com/download/dotnet/10.0), and Visual Studio 2022 or
+The [.NET 11 SDK](https://dotnet.microsoft.com/download/dotnet/11.0), and Visual Studio 2022 or
 later with its *Desktop development with C++* workload, which
 [NativeAOT needs](https://learn.microsoft.com/dotnet/core/deploying/native-aot/#prerequisites) to
 link. Then:

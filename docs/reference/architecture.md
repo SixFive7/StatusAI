@@ -283,7 +283,7 @@ The token accounting is fully portable, but the code around it uses a few Window
 | `WindowsIdentity` / `WindowsPrincipal` | mutex naming |
 | `Global\` mutex | single-flight on the usage fetch |
 | `RegNotifyChangeKeyValue`, `FindFirstChangeNotificationW`, `FreeConsole`, `SetHandleInformation`, `SetForegroundWindow`, `SendInput` and the other window calls | the Stream Deck key, which is Windows-only as a whole: it opens Windows Terminal |
-| `net10.0-windows` TFM | consequence of the above |
+| `net11.0-windows` TFM | consequence of the above |
 
 Everything in the walker is cross-platform: `Path`, `FileStream`, `BinaryReader`, `JsonDocument`,
 `Environment.SpecialFolder.UserProfile` and `LocalApplicationData`. The transcript tree is located
@@ -309,13 +309,13 @@ Dropping starship removes ~90% of the font requirement.
 
 ## Build
 
-.NET 10 SDK, `PublishAot`, `InvariantGlobalization`, `net10.0-windows`, x64.
+.NET 11 SDK, `PublishAot`, `InvariantGlobalization`, `net11.0-windows`, x64.
 
 ```
 dotnet publish src/StatusAI.csproj -c Release -r win-x64 -o <out>
 ```
 
-Output is about 4,9 MiB and really self-contained: no `hostfxr`, no `coreclr` and no VC++
+Output is about 5,0 MiB and really self-contained: no `hostfxr`, no `coreclr` and no VC++
 redistributable, because NativeAOT statically links the C++ runtime and uses only the in-box UCRT.
 There is **no ARM64 build**, though cship and starship both publish one.
 

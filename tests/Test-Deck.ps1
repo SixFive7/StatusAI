@@ -86,7 +86,7 @@ Set-StrictMode -Version 2
 $ErrorActionPreference = 'Stop'
 
 $Tests = if ($PSScriptRoot) { $PSScriptRoot } else { Split-Path -Parent $MyInvocation.MyCommand.Path }
-if (-not $Exe)     { $Exe = Join-Path $Tests '..\src\bin\Release\net10.0-windows\win-x64\publish\statusai.exe' }
+if (-not $Exe)     { $Exe = Join-Path $Tests '..\src\bin\Release\net11.0-windows\win-x64\publish\statusai.exe' }
 if (-not $Scratch) { $Scratch = Join-Path $Tests '..\.work\test-deck' }
 $Case = @($Case | ForEach-Object { $_ -split ',' } | ForEach-Object { $_.Trim() } | Where-Object { $_ })
 $Utf8 = New-Object System.Text.UTF8Encoding($false)

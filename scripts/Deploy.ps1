@@ -96,7 +96,7 @@ Set-StrictMode -Version 2
 $ErrorActionPreference = 'Stop'
 
 $here = if ($PSScriptRoot) { $PSScriptRoot } else { Split-Path -Parent $MyInvocation.MyCommand.Path }
-if (-not $Source) { $Source = Join-Path $here '..\src\bin\Release\net10.0-windows\win-x64\publish\statusai.exe' }
+if (-not $Source) { $Source = Join-Path $here '..\src\bin\Release\net11.0-windows\win-x64\publish\statusai.exe' }
 if (-not $Target) {
     $found = Get-Command statusai.exe -CommandType Application -ErrorAction SilentlyContinue | Select-Object -First 1
     if (-not $found) { Write-Host 'No statusai.exe on PATH. Pass -Target <path>: the one to replace, or where the first one goes.' -ForegroundColor Red; exit 1 }

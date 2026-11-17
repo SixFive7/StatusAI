@@ -83,7 +83,7 @@ $ErrorActionPreference = 'Stop'
 
 # Windows PowerShell 5.1 leaves $PSScriptRoot empty in parameter defaults, so they are set here
 $Tests    = if ($PSScriptRoot) { $PSScriptRoot } else { Split-Path -Parent $MyInvocation.MyCommand.Path }
-if (-not $Exe)     { $Exe = Join-Path $Tests '..\src\bin\Release\net10.0-windows\win-x64\publish\statusai.exe' }
+if (-not $Exe)     { $Exe = Join-Path $Tests '..\src\bin\Release\net11.0-windows\win-x64\publish\statusai.exe' }
 if (-not $Scratch) { $Scratch = Join-Path $Tests '..\.work\test-renders' }
 # -File passes "a,b" as one string, so a comma separates cases as well
 $Case     = @($Case | ForEach-Object { $_ -split ',' } | ForEach-Object { $_.Trim() } | Where-Object { $_ })
